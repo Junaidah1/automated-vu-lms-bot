@@ -28,6 +28,14 @@ Gone are the days of logging in manually just to see "No Assignment Pending."
 * **Dependency Management:** `pip` & `requirements.txt`
 
 ## ⚙️ How It Works
+```mermaid
+graph LR
+    A[GitHub Actions Cron] -->|Trigger 8:00 AM| B(Ubuntu Server)
+    B --> C{Selenium Bot}
+    C -->|Login & Scrape| D[VU LMS]
+    D -->|Return Data| C
+    C -->|If Pending Work| E[Telegram Alert]
+```
 
 1.  **Trigger:** GitHub Actions wakes up the bot on a schedule (defined in `.yml`).
 2.  **Environment:** It spins up a temporary Ubuntu server and installs Chrome/Python.

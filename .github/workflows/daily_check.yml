@@ -1,0 +1,32 @@
+name: Daily VU LMS Check
+
+on:
+  schedule:
+    # Runs at 03:00 UTC every day (which is roughly 8:00 AM Pakistan Time)
+    - cron: '0 3 * * *'
+  workflow_dispatch: # Allows you to run it manually from GitHub button to test
+
+jobs:
+  run-scraper:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run LMS Bot
+        env:
+          VU_ID: ${{ secrets.VU_ID }}
+          VU_PASSWORD: ${{ secrets.VU_PASSWORD }}
+          PHONE_NUMBER: ${{ secrets.PHONE_NUMBER }}
+          API_KEY: ${{ secrets.API_KEY }}
+        run: python lms_bot.py

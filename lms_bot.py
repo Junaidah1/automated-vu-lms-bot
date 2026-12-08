@@ -71,26 +71,12 @@ def check_lms():
         WebDriverWait(driver, 20).until(EC.url_contains("Home.aspx"))
         print("✅ Logged in.")
 
-        # B. POPUP KILLER
-        time.sleep(3)
-        try:
-            webdriver.ActionChains(driver).send_keys("\ue00c").perform()
-        except:
-            pass
+        # B. NAVIGATE TO ACTIVITY CALENDAR (Direct URL)
+        print("📅 Navigating to Activity Calendar...")
+        driver.get("https://vulms.vu.edu.pk/ActivityCalendar.aspx")
+        time.sleep(5) 
 
-        # C. NAVIGATE TO CLASSIC VIEW
-        print("📅 Navigating to Classic View...")
-        try:
-            driver.execute_script("document.getElementById('lbtnActivityCalendar').click();")
-            WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.ID, "tabHClassic")))
-            driver.execute_script("document.getElementById('tabHClassic').click();")
-            print("✅ Switched to Classic Tab.")
-        except Exception as e:
-            print(f"⚠️ Navigation Warning: {e}")
-
-        time.sleep(5)
-
-        # D. CHECK SECTIONS
+        # C. CHECK SECTIONS
         print("🔍 Scanning To-Do List...")
         alerts = []
 
@@ -98,32 +84,29 @@ def check_lms():
             try:
                 div = driver.find_element(By.ID, div_id)
                 text = div.text.strip()
-                print(f"[{label}] Found Text: {text[:30]}...")
+                
+                # Agar table mein data hai
                 if text and ignore_phrase not in text:
                     return f"• {label} Pending"
             except:
                 pass
             return None
 
-        if res := check_section("divToDoAssignmentsGV", "📝 Assignments", "No Assignment is pending"):
-            alerts.append(res)
-        if res := check_section("divToDoQuizzesGV", "🧠 Quizzes", "No Quiz is pending"):
-            alerts.append(res)
-        if res := check_section("divToDoGDBGV", "🗣️ GDBs", "No GDB is pending"):
-            alerts.append(res)
+        if res := check_section("divToDoAssignmentsGV", "📝 Assignments", "No Assignment is pending"): alerts.append(res)
+        if res := check_section("divToDoQuizzesGV", "🧠 Quizzes", "No Quiz is pending"): alerts.append(res)
+        if res := check_section("divToDoGDBGV", "🗣️ GDBs", "No GDB is pending"): alerts.append(res)
 
-        # E. SEND REPORT
+        # D. SEND REPORT
         if alerts:
             msg = "⚠️ VU LMS Alert:\n\n" + "\n".join(alerts)
         else:
-            msg = "✅ No Pending Work! (Verified via Classic View)"
+            msg = "✅ No Pending Work! (Checked via Activity Calendar)"
 
         print(f"Report: {msg}")
         send_email_report(msg)
 
     except Exception as e:
         print(f"❌ Critical Error: {e}")
-        print(f"Stuck at: {driver.current_url}")
         send_email_report(f"❌ VU Bot Error:\n\n{e}")
 
     finally:
